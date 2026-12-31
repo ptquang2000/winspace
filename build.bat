@@ -16,5 +16,9 @@ call "%VS%\VC\Auxiliary\Build\vcvarsall.bat" %VCARCH% >nul || exit /b 1
 set OUT=build\%ARCH%
 if not exist %OUT% mkdir %OUT%
 set CFLAGS=/nologo /std:c17 /W4 /WX /O2 /Zi /MT /DUNICODE /D_UNICODE /Fo%OUT%\ /Fd%OUT%\
+set LIBS=user32.lib dbghelp.lib urlmon.lib dwmapi.lib
+cl %CFLAGS% src\shell.c src\detour.c /LD /Fe%OUT%\winspace_shell.dll /link /incremental:no user32.lib || exit /b 1
+cl %CFLAGS% src\winspace.c src\platform.c /Fe%OUT%\winspace.exe /link /incremental:no %LIBS% || exit /b 1
+cl %CFLAGS% test\shell_test.c src\platform.c /Fe%OUT%\shell_test.exe /link /incremental:no %LIBS% || exit /b 1
 cl %CFLAGS% test\detour_test.c src\detour.c /Fe%OUT%\detour_test.exe /link /incremental:no user32.lib || exit /b 1
 echo built %OUT%
